@@ -1,50 +1,87 @@
-## Gurbani Chatbot API
+# Gurbani Chatbot API
 
-Link to repo: https://github.com/KhalisFoundation/gurbani-chat-bot-api
+**Repository:** [Gurbani Chatbot API](https://github.com/KhalisFoundation/gurbani-chat-bot-api)
 
-**Key concept**
-It uses ChromaDB to store all verses
-These verses are stored with their English translations and metadata (SourceID, ShabadID, WriterID, RaagID)
-Each verse is converted into a vector embedding using the "all-mpnet-base-v2" model
+---
 
-**Workflow 1**: Data Preparation (main.py)
-The system connects to a SQLite database (banidb.db) that contains the original verses
-Update: Instead of SQLite database, it now sets up a sql connection with the database hosted at Azure
+## 🧠 Key Concept
 
+- Uses **ChromaDB** to store all Gurbani verses.
+- Each verse is stored with its:
+  - English translation
+  - Metadata: `SourceID`, `ShabadID`, `WriterID`, `RaagID`
+- Verses are embedded as vectors using the [`all-mpnet-base-v2`](https://huggingface.co/sentence-transformers/all-mpnet-base-v2) model.
 
-It queries the database to get verses with their translations and metadata
-The data is then processed in batches and stored in ChromaDB using the upsert_in_batches function
+---
+
+## ⚙️ Workflow 1: Data Preparation (`main.py`)
+
+- Connects to a **SQL database hosted on Azure**  
+  _Previously used a local `SQLite` database (`banidb.db`)_
+- Queries the database to retrieve:
+  - Verses
+  - English translations
+  - Metadata
+- Processes the data in batches and stores it in ChromaDB using `upsert_in_batches`.
+
 Each verse is stored with:
-- ID (VerseID)
-- Document (the English translation)
-- Metadata (SourceID, ShabadID, WriterID, RaagID)
 
-**Workflow 2**: Search for Questions (app.py)
-When a user sends a question to the /search/ endpoint:
-The question is converted into a vector embedding using the same sentence transformer model
-ChromaDB performs a semantic search to find the most similar verses
-The search returns the top N results (default is 5) based on semantic similarity
-Each result includes:
-- The similarity score
-- The verse ID
-- All associated metadata
+- `VerseID`
+- `Document` (English translation)
+- `Metadata`:
+  - `SourceID`
+  - `ShabadID`
+  - `WriterID`
+  - `RaagID`
 
-It uses semantic search instead of keyword matching. This means it can find relevant verses even if the exact words don't match, by understanding the meaning and context of the question. For example, if someone asks "How to find peace?", it will find verses that discuss peace, tranquility, or related concepts, even if those exact words aren't used.
+---
 
-**[Feature Request] Workflow 3**: Rephrase the translation text
-- Take the highest-scoring result from the search
-- Get its shabad ID
-- Using the shabad ID, with the BaniDB API, get all the verses of that shabad.
-- Create a paragraph that contains the translation of entire shabad
-- Use Claude API to rephrase the translation
-- The rephrasing process should:
-     - Maintain the spiritual essence of the original verse
-     - Make it more conversational and directly relevant to the question
-     - Keep the response concise and clear
-     - Preserve the core message while adapting the language
+## 🔍 Workflow 2: Search for Questions (`app.py`)
 
-Example Rephrase Prompt
-```python
+- User sends a query to the `/search/` endpoint.
+- The question is embedded using the same transformer model.
+- **ChromaDB** performs a **semantic search** to find the most relevant verses.
+- Top **N** results (default: 5) are returned, each including:
+  - Similarity score
+  - Verse ID
+  - Metadata
+
+> ⚠️ **Note:**  
+> This uses semantic search, not keyword search.  
+> It retrieves verses based on **meaning**, even if exact words don't match.  
+>
+> _Example:_  
+> A question like “How to find peace?” may return verses about tranquility, contentment, or spiritual calm—even if "peace" isn’t directly mentioned.
+
+---
+
+## 💡 [Feature Request] Workflow 3: Rephrase the Translation
+
+**Goal:** Improve how results are communicated to the user by rephrasing translations in a conversational and context-aware manner.
+
+**Steps:**
+
+1. Take the **top result** from the search.
+2. Extract the **Shabad ID** from the verse.
+3. Use **BaniDB API** to retrieve all verses in the Shabad.
+4. Combine their English translations into a single paragraph.
+5. Use **Claude API** to rephrase the combined translation.
+
+**Rephrasing must:**
+
+- Preserve the **spiritual meaning** of the original verse
+- Be **clear and relevant** to the user’s query
+- Be **concise** (2–3 sentences)
+- Use **modern yet respectful language**
+
+---
+
+## 📝 Example Rephrase Prompt
+
+<details>
+<summary>Click to view the prompt</summary>
+
+```text
 Context:
 - Original question: {query}
 - Original verse translation: {search_results['documents'][0][0]}
@@ -55,7 +92,7 @@ Task:
 Rephrase this verse to directly answer the question while:
 1. Maintaining the spiritual essence and core message
 2. Making it more conversational and directly relevant
-3. Keeping the response concise (2-3 sentences)
+3. Keeping the response concise (2–3 sentences)
 4. Using clear, modern language while preserving the spiritual tone
 5. Not adding any external interpretations
 6. Using the full shabad translation to understand the context of the verse.
@@ -65,4 +102,3 @@ Guidelines:
 - If the verse is abstract, make it more concrete while keeping the spiritual meaning
 - If the verse is in third person, you can make it more direct
 - Do not add any new spiritual concepts not present in the original
-```
