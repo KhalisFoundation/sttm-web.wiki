@@ -1,5 +1,3 @@
-# Gurbani Chatbot API
-
 **Repository:** [Gurbani Chatbot API](https://github.com/KhalisFoundation/gurbani-chat-bot-api)
 
 ---
