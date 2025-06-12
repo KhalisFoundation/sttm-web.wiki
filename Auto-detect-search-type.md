@@ -29,10 +29,10 @@ The goal is to support accurate classification of user input for efficient searc
 ### 1. **First Letter of Each Word (Gurmukhi)**
 
 **Detection Rules:**
-- Query contains only Gurmukhi characters.
 - Query has **no spaces**.
-- Query length is between **4 and 12 characters** (flexible but ideal).
-- Characters can be uppercase, lowercase or consistent with initials of known Gurmukhi words (if such context is available).
+- Query length is mostly between **4 and 12 characters** (flexible but ideal).
+- It can have any of the 35 characters from ੳ-ੜ as per the following key map.<br>
+![image](https://github.com/user-attachments/assets/c994f135-ebdf-47c7-a964-f8926b63a53d)<br>
 
 **Example:**
 ਸਚਨਕ
@@ -42,10 +42,10 @@ The goal is to support accurate classification of user input for efficient searc
 ### 2. **Full Word (Gurmukhi)**
 
 **Detection Rules:**
-- Query contains Gurmukhi characters.
+- Query contains Gurmukhi words.
 - May contain spaces.
 - Words resemble valid Punjabi vocabulary (if lexicon is available).
-- Does **not** match Ang or question patterns.
+- Does **not** match Numeric or question patterns.
 
 **Example:**
 ਸਚ ਪਾਉ
@@ -55,7 +55,7 @@ The goal is to support accurate classification of user input for efficient searc
 ### 3. **Full Word Translation (English)**
 
 **Detection Rules:**
-- Query contains only English alphabetic characters and spaces.
+- Query contains only English characters (A-Z, a-z) and spaces.
 - Words are valid English (based on dictionary or NLP confidence).
 - Does **not** form a question (i.e., no interrogative format).
 - Does **not** contain numbers.
