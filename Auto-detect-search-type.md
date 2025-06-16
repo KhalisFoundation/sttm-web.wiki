@@ -22,7 +22,6 @@ These search types won't be auto detected yet, we can include them in future sco
 
 The goal is to support accurate classification of user input for efficient search behavior.
 
----
 
 ## Supported (Auto-Detected) Search Types
 
@@ -30,9 +29,11 @@ The goal is to support accurate classification of user input for efficient searc
 
 **Detection Rules:**
 - Query has **no spaces**.
+- Query has **no numbers**
 - Query length is mostly between **4 and 12 characters** (flexible but ideal).
 - It can have any of the 35 characters from ੳ-ੜ as per the following key map.<br>
 ![image](https://github.com/user-attachments/assets/c994f135-ebdf-47c7-a964-f8926b63a53d)<br>
+- i.e. it can only have one of the following characters `aAeshkKgG|cCjJ\tTfFxqQdDnpPbBmXrlvS^Zz&LV`
 
 **Example:**
 ਸਚਨਕ
