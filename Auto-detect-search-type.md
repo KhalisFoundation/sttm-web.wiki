@@ -4,16 +4,18 @@ This document outlines the types of search inputs supported and how they are ide
 
 ## Supported Search Types
 These search types would be auto detected with this system.
-- First Letter of Each Word (Gurmukhi)
-- Full Word (Gurmukhi)
-- Full Word Translation (English)
-- Ang
-- Ask a Question
+1. First Letter of Each Word (Gurmukhi)
+2. Full Word (Gurmukhi)
+<br><br>
+3. Full Word Translation (English)
+4. Romanized First Letter (English)
+5. Ask a Question (English)
+<br><br>
+6. Ang (Numeric)
 
 ## Future Scope
 These search types won't be auto detected yet, we can include them in future scope.
 - Romanized Gurmukhi (English)
-- First Letter of Each Word (English)
 - Main Letters (Gurmukhi)
 
 ---
@@ -21,7 +23,6 @@ These search types won't be auto detected yet, we can include them in future sco
 # Search Type Detection Rules
 
 The goal is to support accurate classification of user input for efficient search behavior.
-
 
 ## Supported (Auto-Detected) Search Types
 
@@ -65,20 +66,19 @@ The goal is to support accurate classification of user input for efficient searc
 true name
 
 ---
+### 4. **Romanized First letter (English)**
 
-### 4. **Ang**
-
-**Detection Rules:**
-- Query is **only numeric** (e.g., regex: `^\d+$`).
-- No spaces, punctuation, or alphabetic characters.
-- Typically falls within a known valid Ang range (e.g., 1–1430).
+- Query has **no spaces**.
+- Query has **no numbers**
+- Query length is mostly between **4 and 12 characters** (flexible but ideal).
+- It can have any of the 26 characters from a-z.
+- It doesn't matter if the query character is uppercase of lowercase.
 
 **Example:**
-212
+jtmvh
 
 ---
-
-### 5. **Ask a Question**
+### 5. **Ask a Question (English)**
 
 **Detection Rules:**
 - Query is in English.
@@ -94,23 +94,42 @@ I need peace, how to get it?
 
 ---
 
+### 6. **Ang (numeric)**
+
+**Detection Rules:**
+- Query is **only numeric** (e.g., regex: `^\d+$`).
+- No spaces, punctuation, or alphabetic characters.
+- Typically falls within a known valid Ang range (e.g., 1–1430).
+
+**Example:**
+212
+
+---
+
 ## Workflow
 
 This is the detection logic to classify user input into a supported search type.
 
-1. **User types in the input box**
+1. **User selects if the query is gurmukhi or english.**
 
-2. **Check for Ang**
+2. **User types in the input box**
+
+3. **Check for Ang**
    - If input matches `^\d+$` → classify as **Ang**
 
-3. **Check for Question**
-   - If input contains interrogative words (e.g. `what`, `how`, `who`, etc.) → classify as **Ask a Question**
+4. **If the selected type is gurmukhi**
+    a. Check for Full Word (Gurmukhi)
+        - If input contains valid Punjabi words → classify as **Full Word (Gurmukhi)**
+    b. Else if it doesn't contain any spaces, it would be first letter (Gurmukhi)
 
-4. **Check for Full Word Translation (English)**
-   - If input contains only valid English words → classify as **Full Word Translation (English)**
+5. **If the selected type is English**
+    a. Check for Question
+        - If input contains interrogative words (e.g. `what`, `how`, `who`, etc.) → classify as **Ask a Question**
+    b. Check for Full Word Translation (English)
+        - If input contains only valid English words → classify as **Full Word Translation (English)**
+    c. Else if it doesn't contain any spaces
+        - Classify it as **Romanized First letter (English)
 
-5. **Check for Full Word (Gurmukhi)**
-   - If input contains valid Punjabi words → classify as **Full Word (Gurmukhi)**
 
 6. **Fallback**
    - Default to **First Letter of Each Word (Gurmukhi)**
