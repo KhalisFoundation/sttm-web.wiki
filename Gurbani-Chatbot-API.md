@@ -49,7 +49,7 @@ Each verse is stored with:
 > It retrieves verses based on **meaning**, even if exact words don't match.  
 >
 > _Example:_  
-> A question like “How to find peace?” may return verses about tranquility, contentment, or spiritual calm—even if "peace" isn’t directly mentioned.
+> A question like "How to find peace?" may return verses about tranquility, contentment, or spiritual calm—even if "peace" isn't directly mentioned.
 
 ---
 
@@ -59,18 +59,36 @@ Each verse is stored with:
 
 **Steps:**
 
-1. Take the **top result** from the search.
-2. Extract the **Shabad ID** from the verse.
-3. Use **BaniDB API** to retrieve all verses in the Shabad.
-4. Combine their English translations into a single paragraph.
-5. Use **Claude API** to rephrase the combined translation.
+1. User provides a **query question** and a **specific Shabad ID**.
+2. Use **BaniDB API** to retrieve all verses in the specified Shabad.
+3. Combine their English translations into a single paragraph.
+4. Use **Claude API** to rephrase the combined translation in the context of the user's query.
 
 **Rephrasing must:**
 
 - Preserve the **spiritual meaning** of the original verse
-- Be **clear and relevant** to the user’s query
+- Be **clear and relevant** to the user's query
 - Be **concise** (2–3 sentences)
 - Use **modern yet respectful language**
+
+**API Endpoint:**
+- `GET /rephrase/?query={question}&shabad_id={id}`
+- Returns the rephrased translation of the specified shabad in the context of the query
+
+**Response Format:**
+```json
+{
+  "shabad_id": 123,
+  "query": "your question",
+  "rephrased_translation": "The rephrased translation...",
+  "original_translation": "Original full translation...",
+  "metadata": {
+    "source_id": "source_id",
+    "writer_id": "writer_id", 
+    "raag_id": "raag_id"
+  }
+}
+```
 
 ---
 
@@ -100,3 +118,6 @@ Guidelines:
 - If the verse is abstract, make it more concrete while keeping the spiritual meaning
 - If the verse is in third person, you can make it more direct
 - Do not add any new spiritual concepts not present in the original
+
+```
+</details>
