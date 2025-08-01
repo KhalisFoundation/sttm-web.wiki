@@ -1,3 +1,7 @@
+<details>
+
+<summary> Search Types </summary>
+
 # Search Types and Detection Logic
 
 This document outlines the types of search inputs supported and how they are identified based on user queries.
@@ -104,6 +108,7 @@ I need peace, how to get it?
 212
 
 ---
+</details>
 
 # Workflow for Search
 
@@ -201,8 +206,8 @@ const documents = [
     Gurmukhi: 'ਸਤਿ ਨਾਮੁ',
     Translations: 'True Name',
     FirstLetterStr: 'ਸ',
-    MainLetters: 'ਸਤਿ',
-    FirstLetterEng: 'T',
+    MainLetters: 'ਸਤ..',
+    FirstLetterEng: 'T..',
     // Additional columns...
   },
   // More verses...
@@ -211,18 +216,18 @@ const documents = [
 await index.addDocuments(documents);
 ```
 
-To implement this, we can create a script 
+<details>
 
-# Adding Data from Database to Meilisearch Index
+<summary> How to create the Meilisearch index from the BaniDB Verses? </summary>
 
-This section outlines how to create a script to add data from your database (e.g., MySQL) to a **Meilisearch** index.
+This section outlines how to create a script to add data from BaniDB database to a **Meilisearch** index.
 
-## Step 1: Set Up Meilisearch Client
+#### Step 1: Set Up Meilisearch Client
 
-First, ensure you have a running Meilisearch instance. You can set up Meilisearch using Docker:
+First, ensure we have a running Meilisearch instance.
 
 ```bash
-docker run -d -p 7700:7700 -e MEILI_MASTER_KEY='your_master_key' getmeili/meilisearch
+docker run -d -p 7700:7700 -e MEILI_MASTER_KEY='master_key' getmeili/meilisearch
 ```
 
 In your Node.js application, initialize the Meilisearch client:
@@ -240,9 +245,9 @@ const client = new Client({
 const index = client.index('verses');  // Index name: 'verses'
 ```
 
-## Step 2: Fetch Data from Your Database
+#### Step 2: Fetch Data from Database
 
-Next, fetch the verses (and related fields like `Gurmukhi`, `Translations`, etc.) from your database. Use a MySQL query to retrieve the necessary columns:
+Next, fetch the verses (and related fields like `Gurmukhi`, `Translations`, etc.) from database.
 
 ```javascript
 const mysql = require('mysql2');
@@ -267,11 +272,9 @@ async function fetchVerses() {
 
 This function retrieves all the relevant data from the database.
 
-## Step 3: Prepare the Data for Meilisearch
+#### Step 3: Prepare the Data for Meilisearch
 
-Once you’ve fetched the data from the database, you need to format it for **Meilisearch**. Each verse will be added as a document with the required fields.
-
-Here’s how you can format the data:
+Once the data is fetched from the database, format it for **Meilisearch**. Each verse will be added as a document with the required fields.
 
 ```javascript
 async function prepareDataForIndex() {
@@ -290,9 +293,9 @@ async function prepareDataForIndex() {
 }
 ```
 
-## Step 4: Add Data to Meilisearch
+#### Step 4: Add Data to Meilisearch
 
-Now that the data is formatted correctly, you can add it to Meilisearch. Use the `addDocuments` method to index the documents.
+Now that the data is formatted correctly, add it to Meilisearch. Use the `addDocuments` method to index the documents.
 
 ```javascript
 async function addDocumentsToMeili() {
@@ -310,7 +313,7 @@ async function addDocumentsToMeili() {
 
 This function will send the documents to Meilisearch for indexing.
 
-## Step 5: Run the Script
+#### Step 5: Run the Script
 
 To execute the script, simply call the `addDocumentsToMeili` function:
 
@@ -320,38 +323,34 @@ addDocumentsToMeili();
 
 This will index all the verses from the database into Meilisearch.
 
-## Step 6: Periodic Updates (Optional)
+#### Step 6: Periodic Updates (Optional)
 
-To keep the Meilisearch index up to date, you can periodically update or delete documents in Meilisearch based on changes to the database:
+To keep the Meilisearch index up to date, we can periodically update or delete documents in Meilisearch based on changes to the database:
 
-- **Updating documents**: If a verse is updated, you can use `updateDocuments`:
+- **Updating documents**: If a verse is updated, we can use `updateDocuments`:
 
 ```javascript
 await index.updateDocuments([updatedVerse]);
 ```
 
-- **Deleting documents**: If a verse is deleted, use `deleteDocuments`:
+- **Deleting documents**: If a verse is deleted, we can use `deleteDocuments`:
 
 ```javascript
 await index.deleteDocuments([verseId]);
 ```
 
-You could automate this process with a scheduled job (e.g., using **cron jobs** or **setInterval**) to sync your database with Meilisearch periodically.
+This process can be automated with a scheduled job (e.g., using **cron jobs**) to sync the database with Meilisearch periodically.
 
 ---
 
-This script allows you to efficiently sync your **database data** with **Meilisearch** and keep it updated for fast, full-text search queries.
-
-
+</details>
 
 ### **Step 5: Perform Search Queries**
 
-Once the data is indexed, you can start querying it using Meilisearch:
+Once the data is indexed, we can start querying it using Meilisearch:
 
 ```javascript
 const searchResults = await index.search('True Name', {
   attributesToRetrieve: ['ID', 'Gurmukhi', 'Translations', 'FirstLetterStr', 'MainLetters', 'FirstLetterEng'],
 });
 ```
-
----
