@@ -1,7 +1,14 @@
 ## Rating UI
+<img alt="MacBook Pro 14_ - 1" src="https://github.com/user-attachments/assets/dc34228f-6a68-4ebf-8ada-199dab86c08e" />
+<img alt="MacBook Pro 14_ - 2" src="https://github.com/user-attachments/assets/a4793728-8bf1-4636-81c4-0565653629e4" />
 
-<img alt="rating1" src="https://github.com/user-attachments/assets/1c369586-2e97-4b30-8894-74af78fdaa58" />
-<img alt="rating2" src="https://github.com/user-attachments/assets/3adfcfbe-c92d-4a89-9ab5-c5e52eb4634d" />
+
+
+## Goals
+- Let users rate individual translations (1–5 stars) per verse × language × source.
+- Collect overall verse feedback (free text) per user.
+- Keep it fast (cached aggregates), fair (anti-abuse), and evolvable (new sources/languages).
+
 
 
 ## Database Structure:
@@ -43,14 +50,14 @@ CREATE TABLE translation (
 );
 ```
 
-### Translation Rating
+### Translation Reaction
 ```sql
--- Star ratings for a specific translation, by user
-CREATE TABLE translation_rating (
+-- Reaction on specific translation, by user
+CREATE TABLE translation_reaction (
   id              BIGSERIAL PRIMARY KEY,
   translation_id  BIGINT      NOT NULL REFERENCES translation(id) ON DELETE CASCADE,
   user_id         UUID        NOT NULL REFERENCES user(id) ON DELETE CASCADE,
-  stars           SMALLINT    NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  reaction        TEXT        NOT NULL,
   comment         TEXT,                     -- optional per-source comment
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -73,58 +80,12 @@ CREATE TABLE verse_feedback (
 );
 ```
 
-<details>
+### API Design
 
-<summary>Useful Queries</summary>
-
-- **Get all translations for a verse (with average stars & count)**
-```sql
-SELECT
-  t.id,
-  l.code          AS language,
-  s.name          AS source,
-  t.text,
-  COALESCE(AVG(r.stars)::NUMERIC(3,2), 0) AS avg_stars,
-  COUNT(r.id)                             AS ratings_count
-FROM translation t
-JOIN translation_language   l ON l.id = t.language_id
-JOIN translation_source     s ON s.id = t.source_id
-LEFT JOIN translation_rating r ON r.translation_id = t.id
-WHERE t.verse_id = $1
-GROUP BY t.id, l.code, s.name, t.text
-ORDER BY l.code, s.name;
 ```
-
-- **Upsert (create/update) a user’s rating for a translation**
-```sql
-INSERT INTO translation_rating (translation_id, user_id, stars, comment)
-VALUES ($1, $2, $3, $4)
-ON CONFLICT (translation_id, user_id)
-DO UPDATE SET stars = EXCLUDED.stars,
-              comment = EXCLUDED.comment,
-              updated_at = now();
+GET    /api/verses/:verseId/translations?lang=en
+GET    /api/translations/:id            # details + reactions
+POST   /api/translations/:id/reactions  # {key: 'accurate'|'clear'|'contextual'}
+DELETE /api/translations/:id/review
+DELETE /api/translations/:id/reactions/:key
 ```
-
-- **Save overall comment for a verse (one per user)**
-```sql
-INSERT INTO verse_feedback (verse_id, user_id, comment)
-VALUES ($1, $2, $3)
-ON CONFLICT (verse_id, user_id)
-DO UPDATE SET comment = EXCLUDED.comment;
-```
-
-- **Average ratings by source for a verse & language (UI header)**
-```sql
-SELECT s.name AS source,
-       COALESCE(AVG(r.stars), 0) AS avg_stars,
-       COUNT(r.id)               AS ratings_count
-FROM translation t
-JOIN translation_source s ON s.id = t.source_id
-LEFT JOIN translation_rating r ON r.translation_id = t.id
-WHERE t.verse_id = $1 AND t.language_id = (SELECT id FROM language WHERE code = 'en')
-GROUP BY s.name
-ORDER BY s.name;
-```
-
-</details>
-
